@@ -26,7 +26,7 @@ def cli_argument_parser():
     train.add_argument(
         "--layer",
         default=None,
-        help="Имя слоя CNN (например layer3, layer4, features.12).",
+        help="Имя слоя CNN (например layer3, layer4, features.7).",
     )
 
     test = sub.add_parser("test", help="Оценить сохраненную модель на test.")

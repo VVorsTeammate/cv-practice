@@ -49,13 +49,8 @@ class DataLoader(ABC):
             return None
 
 class LandmarkDataLoader(DataLoader):
-    """
-    Загрузчик структуры:
-      DATASET/
-        trainval/{NNSUDataset,ExtDataset}/ИМЯ_КЛАССА/*.jpg
-        test/{NNSUDataset,ExtDataset}/ИМЯ_КЛАССА/*.jpg
-    Каталоги источников необязательны: допускается и DATASET/trainval/КЛАСС/*.jpg.
-    """
+    #Загрузчик структуры
+
 
     SPLITS = ("trainval", "test")
     SOURCES = ("NNSUDataset", "ExtDataset")

@@ -8,7 +8,7 @@ from torchvision.models import resnet18, ResNet18_Weights, convnext_tiny, ConvNe
 from .base import FeatureExtractor
 
 class CnnExtractorBase(FeatureExtractor):
-    """Абстрактный CNN-экстрактор; признаки снимаются с выбранного слоя через hook."""
+    #Абстрактный CNN-экстрактор; признаки снимаются с выбранного слоя через hook.
     def __init__(self, device=None, image_size=224, layer=None, pretrained=True):
         self.device = torch.device(device or ("cuda" if torch.cuda.is_available() else "cpu"))
         self.image_size = int(image_size)
@@ -29,13 +29,17 @@ class CnnExtractorBase(FeatureExtractor):
         if self.layer_name not in modules:
             candidates = ", ".join(list(modules.keys())[-30:])
             raise ValueError(f"Слой {self.layer_name!r} не найден. Последние доступные имена: {candidates}")
+
         def capture(_module, _inputs, output):
             if isinstance(output, (tuple, list)):
                 output = next((v for v in output if torch.is_tensor(v)), None)
+
             if isinstance(output, dict):
                 output = next((v for v in output.values() if torch.is_tensor(v)), None)
+
             if not torch.is_tensor(output):
                 raise TypeError(f"Слой {self.layer_name} не вернул Tensor")
+                
             self._captured = output
         self._hook = modules[self.layer_name].register_forward_hook(capture)
 
@@ -59,7 +63,8 @@ class CnnExtractorBase(FeatureExtractor):
             if fmap is None:
                 raise RuntimeError(f"Hook слоя {self.layer_name!r} не был вызван")
             if fmap.ndim == 4:
-                # Все пространственные позиции: (H*W, C), без уменьшения карты.
+                # Все пространственные позиции: (H*W, C).
+                #channel -> набор пространственных позиций, после перестановки каждорй пространственной позиции соответствует набор значений всех каналов, а это и есть денскриптор пространственной позиции
                 descriptors = fmap[0].permute(1, 2, 0).reshape(-1, fmap.shape[1])
             elif fmap.ndim == 3:
                 descriptors = fmap[0]

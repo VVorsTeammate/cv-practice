@@ -3,11 +3,11 @@ from abc import ABC, abstractmethod
 import numpy as np
 
 class FeatureExtractor(ABC):
-    """Общий интерфейс извлечения признаков."""
+    #Общий интерфейс извлечения признаков.
 
     @abstractmethod
     def detect_and_compute(self, image: np.ndarray) -> np.ndarray:
-        """Возвращает матрицу дескрипторов формы (число признаков, размерность)."""
+        #Возвращает матрицу дескрипторов формы (число признаков, размерность).
         raise NotImplementedError
 
     @abstractmethod

@@ -5,7 +5,7 @@ import numpy as np
 from .base import FeatureExtractor
 
 class ClassicalExtractor(FeatureExtractor):
-    """Базовый класс классических локальных экстракторов."""
+    #Базовый класс классических локальных экстракторов.
     def __init__(self, max_features: int = 1000):
         self.max_features = max_features
 
@@ -23,7 +23,7 @@ class ClassicalExtractor(FeatureExtractor):
         return cv2.cvtColor(image, cv2.COLOR_BGR2GRAY) if image.ndim == 3 else image
 
 class SIFTExtractor(ClassicalExtractor):
-    """SIFT: float-дескрипторы, совместимые с евклидовым K-means."""
+    #SIFT: float-дескрипторы, совместимые с евклидовым K-means."""
     def __init__(self, max_features: int = 1000):
         super().__init__(max_features)
         if not hasattr(cv2, "SIFT_create"):
@@ -38,7 +38,7 @@ class SIFTExtractor(ClassicalExtractor):
         return {"name": "sift", "max_features": self.max_features}
 
 class KAZEExtractor(ClassicalExtractor):
-    """Классический детектор ORB (замена KAZE для OpenCV 5.0)."""
+    #Классический детектор ORB (замена KAZE для OpenCV 5.0)."""
     def __init__(self, max_features: int = 1000):
         super().__init__(max_features)
         self.detector = cv2.ORB_create(nfeatures=max_features)

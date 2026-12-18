@@ -11,7 +11,7 @@ from sklearn.preprocessing import LabelEncoder
 LOG = logging.getLogger(__name__)
 
 class BagOfWords:
-    """Визуальный словарь K-means, нормированные гистограммы и ML-классификатор."""
+    #Визуальный словарь K-means, нормированные гистограммы и ML-классификатор.
 
     def __init__(self, n_clusters=128, classifier="svm", random_state=42):
         if n_clusters < 2:
@@ -19,17 +19,20 @@ class BagOfWords:
         self.n_clusters = int(n_clusters)
         self.classifier_name = classifier.lower()
         self.random_state = random_state
-        self.vocabulary = None
-        self.classifier = None
+        self.vocabulary = None #словарь
+        self.classifier = None #svm
         self.label_encoder = LabelEncoder()
 
     def build_vocabulary(self, descriptors, max_samples=200_000):
-        valid = [np.asarray(d, dtype=np.float32) for d in descriptors if d is not None and len(d)]
+        valid = [np.asarray(d, dtype=np.float32) for d in descriptors if d is not None and len(d)] #дескрипторы
         if not valid:
             raise ValueError("Не найдено ни одного дескриптора для построения словаря.")
+
         dim = valid[0].shape[1]
         valid = [d for d in valid if d.ndim == 2 and d.shape[1] == dim]
-        all_desc = np.vstack(valid)
+
+        all_desc = np.vstack(valid) #О
+
         if len(all_desc) < self.n_clusters:
             raise ValueError(
                 f"Дескрипторов ({len(all_desc)}) меньше числа кластеров ({self.n_clusters}). "
@@ -39,7 +42,8 @@ class BagOfWords:
             rng = np.random.default_rng(self.random_state)
             idx = rng.choice(len(all_desc), size=max_samples, replace=False)
             all_desc = all_desc[idx]
-        self.vocabulary = MiniBatchKMeans(
+
+        self.vocabulary = MiniBatchKMeans( # определяем центры with help Kmeans: nearest centers for every descriptor (распределение дескрипоторов по кластерам), пересчёт центров кластеров, пока не достигнем критерия остановки
             n_clusters=self.n_clusters, random_state=self.random_state,
             batch_size=min(4096, max(256, self.n_clusters * 8)), n_init=3
         ).fit(all_desc)
@@ -47,7 +51,7 @@ class BagOfWords:
 
     def histogram(self, descriptors):
         if self.vocabulary is None:
-            raise RuntimeError("Сначала необходимо построить или загрузить словарь.")
+            raise RuntimeError("Сначала необходимо построить или загрузить словарь.") #how much descr are had to every visual word
         hist = np.zeros(self.n_clusters, dtype=np.float32)
         if descriptors is not None and len(descriptors):
             words = self.vocabulary.predict(np.asarray(descriptors, dtype=np.float32))
@@ -62,15 +66,18 @@ class BagOfWords:
         return hist
 
     def fit(self, histograms, labels):
-        X = np.asarray(histograms, dtype=np.float32)
-        y = self.label_encoder.fit_transform(np.asarray(labels))
-        if self.classifier_name == "svm":
+        X = np.asarray(histograms, dtype=np.float32) #гистограммы
+        y = self.label_encoder.fit_transform(np.asarray(labels)) #метки
+
+        if self.classifier_name == "svm": #лин метод опорных векторов
             self.classifier = LinearSVC(C=1.0, random_state=self.random_state)
+
         elif self.classifier_name == "random_forest":
             self.classifier = RandomForestClassifier(
                 n_estimators=300, class_weight="balanced_subsample",
                 random_state=self.random_state, n_jobs=-1, min_samples_leaf=1
             )
+
         else:
             raise ValueError("classifier должен быть svm или random_forest")
         self.classifier.fit(X, y)
